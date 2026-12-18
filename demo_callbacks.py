@@ -98,11 +98,11 @@ def toggle_left_column(collapse_trigger: int, to_collapse_class: str) -> tuple[s
     Output("tabs", "value"),
     inputs=[
         Input("num-satellites-select", "value"),
-        Input("instance-index-slider", "value"),
+        Input("instance-index-select", "value"),
     ],
 )
 def render_input_state(
-    num_satellites: str, instance_index: int
+    num_satellites: str, instance_index: str
 ) -> tuple[go.Figure, list, bool, bool, str]:
     """Render the problem-instance orbital diagram on the Input tab.
 
@@ -122,7 +122,7 @@ def render_input_state(
         - str: The tab to select.
     """
     n = int(num_satellites)
-    instance = get_instance(n, instance_index)
+    instance = get_instance(n, int(instance_index))
     boundaries = instance["boundaries"]
     west = boundaries["west_boundaries"]
     east = boundaries["east_boundaries"]
@@ -353,7 +353,7 @@ def enable_tabs_when_done(
     Output("run-button", "style", allow_duplicate=True),
     Output("cancel-button", "style", allow_duplicate=True),
     Output("num-satellites-select", "disabled"),
-    Output("instance-index-slider", "disabled"),
+    Output("instance-index-select", "disabled"),
     inputs=[
         Input("running-stride", "data"),
         Input("running-pyomo", "data"),
@@ -376,7 +376,7 @@ def update_button_visibility(
         - dict: Run button style.
         - dict: Cancel button style.
         - bool: Whether the number of satellites dropdown is disabled.
-        - bool: Whether the scenario slider is disabled.
+        - bool: Whether the instance dropdown is disabled.
     """
     if not running_stride and not running_pyomo:
         return {}, {"display": "none"}, False, False
@@ -393,7 +393,7 @@ def update_button_visibility(
         State("solver-type-select", "value"),
         State("solver-time-limit", "value"),
         State("num-satellites-select", "value"),
-        State("instance-index-slider", "value"),
+        State("instance-index-select", "value"),
     ],
     cancel=[Input("cancel-button", "n_clicks")],
     background=True,
@@ -404,7 +404,7 @@ def run_optimization_stride(
     solvers: list[str],
     time_limit: float,
     num_satellites_val: str,
-    instance_index: int,
+    instance_index: str,
 ) -> tuple[list, bool, dict]:
     """Run the Stride solver when the ``Run Optimization`` button is clicked.
 
@@ -429,7 +429,7 @@ def run_optimization_stride(
         return dash.no_update, False, None
 
     n = int(num_satellites_val)
-    instance = get_instance(n, instance_index)
+    instance = get_instance(n, int(instance_index))
 
     stride_result: dict = {}
 
@@ -458,7 +458,7 @@ def run_optimization_stride(
         State("solver-type-select", "value"),
         State("solver-time-limit", "value"),
         State("num-satellites-select", "value"),
-        State("instance-index-slider", "value"),
+        State("instance-index-select", "value"),
     ],
     cancel=[Input("cancel-button", "n_clicks")],
     background=True,
@@ -469,7 +469,7 @@ def run_optimization_pyomo(
     solvers: list[str],
     time_limit: float,
     num_satellites_val: str,
-    instance_index: int,
+    instance_index: str,
 ) -> tuple[list, bool, dict]:
     """Run the Pyomo/Ipopt solver when the ``Run Optimization`` button is clicked.
 
@@ -494,7 +494,7 @@ def run_optimization_pyomo(
         return dash.no_update, False, None
 
     n = int(num_satellites_val)
-    instance = get_instance(n, instance_index)
+    instance = get_instance(n, int(instance_index))
 
     pyomo_result: dict = {}
 
@@ -584,7 +584,7 @@ def _comparison_card(z: float, other_z: float, other_label: str) -> html.Div:
         Input("stride-solution", "data"),
         Input("pyomo-solution", "data"),
         State("num-satellites-select", "value"),
-        State("instance-index-slider", "value"),
+        State("instance-index-select", "value"),
     ],
     prevent_initial_call=True,
 )
@@ -592,7 +592,7 @@ def update_solution_comparison(
     stride_solution: dict | None,
     pyomo_solution: dict | None,
     num_satellites_val: str,
-    instance_index: int,
+    instance_index: str,
 ) -> tuple[list, list]:
     """Fill in the solution-comparison cards once solver results are in.
 
@@ -613,7 +613,7 @@ def update_solution_comparison(
     if not available_solutions:
         raise PreventUpdate
 
-    instance = get_instance(int(num_satellites_val), instance_index)
+    instance = get_instance(int(num_satellites_val), int(instance_index))
     labels = {"stride": "Stride", "pyomo": "Pyomo+Ipopt"}
 
     stride_z = (stride_solution or {}).get("objective")

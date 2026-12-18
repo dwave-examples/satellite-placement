@@ -32,7 +32,7 @@ def test_render_input_state(num_satellites):
             AttributeDict(**{"triggered_inputs": [{"prop_id": "num-satellites-select.value"}]})
         )
 
-        return render_input_state(f"{num_satellites}", 0)
+        return render_input_state(f"{num_satellites}", "0")
 
     ctx = copy_context()
 

@@ -40,7 +40,7 @@ def run_callback_with(solvers):
             AttributeDict(**{"triggered_inputs": [{"prop_id": "run-button.n_clicks"}]})
         )
 
-        return run_optimization_pyomo(1, solvers, 5, "5", 0)
+        return run_optimization_pyomo(1, solvers, 5, "5", "0")
 
     ctx = copy_context()
 

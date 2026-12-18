@@ -34,7 +34,7 @@ def run_callback_with(stride, pyomo):
             AttributeDict(**{"triggered_inputs": [{"prop_id": "stride-solution.data"}]})
         )
 
-        return update_solution_comparison(stride, pyomo, "5", 0)
+        return update_solution_comparison(stride, pyomo, "5", "0")
 
     ctx = copy_context()
 

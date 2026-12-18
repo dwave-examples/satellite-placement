@@ -18,7 +18,7 @@ import os
 import numpy as np
 import pytest
 
-from demo_configs import INPUT_FILE_PREFIX, INSTANCE_INDEX, NUM_SATELLITES
+from demo_configs import INPUT_FILE_PREFIX, NUM_INSTANCES, NUM_SATELLITES
 from src.utils import (
     _PALETTE,
     INPUT_DIR,
@@ -86,7 +86,7 @@ def test_get_instance_reads_input_file(monkeypatch, tmp_path):
 def test_get_instance(num_satellites):
     """Test loading specific problem instances by satellite count and index."""
 
-    for instance_index in (INSTANCE_INDEX["min"], INSTANCE_INDEX["max"]):
+    for instance_index in (0, NUM_INSTANCES - 1):
         instance = get_instance(num_satellites, instance_index)
 
         assert instance["num_satellites"] == num_satellites

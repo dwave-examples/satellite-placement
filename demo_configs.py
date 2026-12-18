@@ -36,13 +36,8 @@ INPUT_FILE_PREFIX = "satellite_instances_180_"
 # Number of satellites per instance file
 NUM_SATELLITES = [5, 10, 20, 30]
 
-# Index of the specific instance within the file (0-based)
-INSTANCE_INDEX = {
-    "min": 0,
-    "max": 10,
-    "step": 1,
-    "value": 0,
-}
+# Number of instances available in each instance file
+NUM_INSTANCES = 11
 
 #######################################
 # Solver settings                     #

@@ -24,8 +24,8 @@ from dash import dcc, html
 
 from demo_configs import (
     DESCRIPTION,
-    INSTANCE_INDEX,
     MAIN_HEADER,
+    NUM_INSTANCES,
     NUM_SATELLITES,
     PYOMO_TAB_LABEL,
     SOLVER_TIME,
@@ -171,6 +171,9 @@ def generate_settings_form() -> html.Div:
         A Div containing the settings for selecting the scenario, model, and solver.
     """
     num_sat_options = generate_options(NUM_SATELLITES)
+    instance_options = generate_options(
+        {f"Instance {index + 1}": index for index in range(NUM_INSTANCES)}
+    )
     solver_options = generate_options(SolverType)
 
     return html.Div(
@@ -181,10 +184,10 @@ def generate_settings_form() -> html.Div:
                 "num-satellites-select",
                 sorted(num_sat_options, key=lambda op: int(op["value"])),
             ),
-            slider(
-                "Instance",
-                "instance-index-slider",
-                INSTANCE_INDEX,
+            dropdown(
+                "Scenario",
+                "instance-index-select",
+                instance_options,
             ),
             checklist(
                 "Solver",
