@@ -28,14 +28,13 @@ following commands:
 |---|---|
 | macOS | `brew install ipopt` |
 | Ubuntu 25.04+ / Debian 13+ | `sudo apt install coinor-ipopt coinor-libipopt-dev` |
-| Older Ubuntu / Debian, other platforms | `conda install -c conda-forge ipopt` |
 
 > [!NOTE]\
 > Pyomo needs the `ipopt` executable on your `PATH`. Ubuntu 24.04 and earlier and Debian 12 and
 > earlier do not provide the `coinor-ipopt` package, and their `coinor-libipopt-dev` package does
-> not include the executable. On those releases, install Ipopt with
-> [conda](https://anaconda.org/conda-forge/ipopt) or download a prebuilt binary from the
-> [Ipopt releases page](https://github.com/coin-or/Ipopt/releases) and add it to your `PATH`.
+> not include the executable. On those releases and on other platforms, follow the
+> [Ipopt installation instructions](https://www.coin-or.org/Ipopt/INSTALL.html). Ipopt can also be
+> installed with conda (`conda install -c conda-forge ipopt`).
 > Verify the installation with `ipopt --version`.
 
 ## Usage
