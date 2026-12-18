@@ -130,8 +130,9 @@ def solve_instance(instance: dict, time_limit: float) -> dict:
     if not solver.available():
         raise RuntimeError(
             "Ipopt solver not found. "
-            "Install it with `brew install ipopt` (macOS) or "
-            "`sudo apt install coinor-ipopt coinor-libipopt-dev`  (Ubuntu/Debian)."
+            "Install it with `brew install ipopt` (macOS), "
+            "`sudo apt install coinor-ipopt coinor-libipopt-dev` (Ubuntu 25.04+/Debian 13+), or "
+            "`conda install -c conda-forge ipopt` (older Ubuntu/Debian); see the README."
         )
 
     solver.options["max_cpu_time"] = time_limit
