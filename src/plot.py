@@ -464,7 +464,7 @@ def create_orbit_figure(
                     showlegend=False,
                     hoverinfo="text",
                     hovertext=(
-                        f"Satellite {i} initial: {midpoints[i]:.1f}°"
+                        f"Satellite {i}: {midpoints[i]:.1f}° (initial)"
                         f"<br>Allowed range: {west[i]:.1f}° – {east[i]:.1f}°"
                     ),
                 )
@@ -493,7 +493,7 @@ def create_orbit_figure(
                     showlegend=False,
                     hoverinfo="text",
                     hovertext=(
-                        f"Satellite {i} → {positions[i]:.1f}°"
+                        f"Satellite {i}: {positions[i]:.1f}°"
                         f"<br>Allowed range: {west[i]:.1f}° – {east[i]:.1f}°"
                     ),
                 )

@@ -110,7 +110,12 @@ def solve_instance(instance: dict, time_limit: float) -> dict:
     Returns:
         Dict with keys: objective, positions, feasible, solve_time.
     """
-    from src.utils import compute_midpoints, get_interference_matrix, get_sorted_indices
+    from src.utils import (
+        clamp_positions,
+        compute_midpoints,
+        get_interference_matrix,
+        get_sorted_indices,
+    )
 
     num_satellites = instance["num_satellites"]
     boundaries = instance["boundaries"]
@@ -136,6 +141,7 @@ def solve_instance(instance: dict, time_limit: float) -> dict:
     positions = [0.0] * num_satellites
     for k, sat_idx in enumerate(x_perm):
         positions[int(sat_idx)] = float(sol[k])
+    positions = clamp_positions(positions, boundaries)
 
     # lp.fun = c·x = -z (the model minimizes -z), so negate to get the
     # actual minimum-separation value z that matches the Pyomo objective.

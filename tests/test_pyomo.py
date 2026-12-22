@@ -117,5 +117,5 @@ def test_solve_instance():
 
     assert len(output["positions"]) == NUM_SATELLITES
     for i, position in enumerate(output["positions"]):
-        # Ipopt's interior-point method can overshoot bounds by ~1e-6
-        assert west[i] - 1e-4 <= position <= east[i] + 1e-4
+        # Ipopt can overshoot bounds by ~1e-6, so positions are clamped to them.
+        assert west[i] <= position <= east[i]

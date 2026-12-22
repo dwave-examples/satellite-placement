@@ -242,8 +242,8 @@ def test_create_orbit_figure_tooltips(with_positions):
         marker = traces[_index(traces, "marker", [i])]
         assert marker["hoverinfo"] == "text"
         position, allowed_range = marker["hovertext"].split("<br>")
-        assert position.startswith(f"Satellite {i} ")
-        assert position.endswith(f" {midpoints[i]:.1f}°")
+        suffix = "" if with_positions else " (initial)"
+        assert position == f"Satellite {i}: {midpoints[i]:.1f}°{suffix}"
         assert allowed_range == f"Allowed range: {west[i]:.1f}° – {east[i]:.1f}°"
 
 

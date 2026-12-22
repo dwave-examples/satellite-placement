@@ -22,6 +22,7 @@ from demo_configs import INPUT_FILE_PREFIX, NUM_INSTANCES, NUM_SATELLITES
 from src.utils import (
     _PALETTE,
     INPUT_DIR,
+    clamp_positions,
     compute_midpoints,
     get_instance,
     get_interference_matrix,
@@ -36,6 +37,18 @@ def test_compute_midpoints():
     boundaries = {"west_boundaries": [0, 100, 30], "east_boundaries": [50, 200, 40]}
 
     assert compute_midpoints(boundaries) == [25.0, 150.0, 35.0]
+
+
+def test_clamp_positions():
+    """Test that positions just outside their arc are moved to its boundary."""
+
+    boundaries = {"west_boundaries": [0, 0, 90, 10], "east_boundaries": [50, 50, 180, 40]}
+
+    output = clamp_positions([-5.8e-9, -0.0, 180.0000018, 25.5], boundaries)
+
+    assert output == [0.0, 0.0, 180.0, 25.5]
+    # -0.0 == 0.0, so check the displayed text as well.
+    assert [f"{position:.1f}" for position in output] == ["0.0", "0.0", "180.0", "25.5"]
 
 
 def test_get_sorted_indices():

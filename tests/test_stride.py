@@ -85,4 +85,4 @@ def test_solve_instance(mocker):
 
     assert len(output["positions"]) == NUM_SATELLITES
     for i, position in enumerate(output["positions"]):
-        assert west[i] - 1e-6 <= position <= east[i] + 1e-6
+        assert west[i] <= position <= east[i]

@@ -29,7 +29,7 @@ from pyomo.environ import (
     value,
 )
 from pyomo.opt import TerminationCondition
-from src.utils import compute_midpoints, get_interference_matrix
+from src.utils import clamp_positions, compute_midpoints, get_interference_matrix
 
 
 def create_model(num_satellites: int, boundaries: dict, interferences: np.ndarray) -> ConcreteModel:
@@ -144,6 +144,7 @@ def solve_instance(instance: dict, time_limit: float) -> dict:
     if feasible:
         z_value = float(-value(model.obj))
         positions = [float(value(model.thetas[i])) for i in range(1, num_satellites + 1)]
+        positions = clamp_positions(positions, boundaries)
     else:
         z_value = 0.0
         positions = []

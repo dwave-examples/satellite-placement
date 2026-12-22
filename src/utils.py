@@ -81,6 +81,26 @@ def compute_midpoints(boundaries: dict) -> list:
     return [(east[j] + west[j]) / 2.0 for j in range(len(east))]
 
 
+def clamp_positions(positions: list, boundaries: dict) -> list:
+    """Clamp each satellite's position to its allowed arc.
+
+    Solvers satisfy bounds only to within a small numerical tolerance, so a satellite placed
+    at a boundary can land slightly outside it (e.g. -6e-9, which would display as "-0.0°").
+
+    Args:
+        positions: List of solved positions, in degrees, one per satellite.
+        boundaries: Dict with keys 'west_boundaries' and 'east_boundaries', each a list of length
+            num_satellites with the angular boundaries for each satellite.
+
+    Returns:
+        A list of positions, each within its satellite's boundaries.
+    """
+    west = boundaries["west_boundaries"]
+    east = boundaries["east_boundaries"]
+    # Adding 0.0 turns a negative zero into a positive one.
+    return [float(min(max(p, w), e)) + 0.0 for p, w, e in zip(positions, west, east)]
+
+
 def get_sorted_indices(midpoints: list) -> list:
     """Return satellite indices sorted ascending by midpoint position.
 
