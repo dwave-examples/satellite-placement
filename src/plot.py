@@ -22,12 +22,13 @@ from src.utils import compute_midpoints, get_interference_matrix, sat_color
 # Line color of the hovered-arc overlay while it is empty.
 _OVERLAY_IDLE_COLOR = "rgba(0,0,0,0)"
 
-# Distances between points on the figure, in axis units. They approximate marker sizes,
-# which are fixed in pixels, at the default plot size.
-# Within this distance of a marker's center, a hovered arc point counts as the marker.
-_MARKER_HOVER_RADIUS = 0.035
-# Markers whose centers are within this distance of each other overlap.
+# Markers whose centers are within this distance of each other overlap, in axis units. It
+# approximates the marker size, which is fixed in pixels, at the default plot size.
 _MARKER_OVERLAP_DISTANCE = 0.07
+
+# How close to a marker's edge (or a chord's end) the cursor must be to hover it, in pixels.
+# Plotly's default of 20 would show a satellite's tooltip well away from its marker.
+_HOVER_DISTANCE = 5
 
 
 def _deg_to_xy(deg: float, r: float = 1.0) -> tuple[float, float]:
@@ -127,10 +128,6 @@ def _get_property(trace: dict, path: str):
 def _reported_satellite(hover_data: dict | None, traces: list[dict]) -> int | None:
     """Return the satellite whose marker Plotly reports as hovered, or None.
 
-    The arcs run underneath the markers, and with the cursor on a marker Plotly often
-    reports an arc point there instead (its own satellite's or an overlapping one). An
-    arc point within a marker's footprint is therefore treated as that marker.
-
     Args:
         hover_data: The graph's ``hoverData``, or None when nothing is hovered.
         traces: The figure's current traces (``figure["data"]``).
@@ -142,24 +139,8 @@ def _reported_satellite(hover_data: dict | None, traces: list[dict]) -> int | No
     if not points or not 0 <= points[0].get("curveNumber", -1) < len(traces):
         return None
 
-    point = points[0]
-    meta = traces[point["curveNumber"]].get("meta") or {}
-
-    if meta.get("role") == "marker":
-        return meta["satellites"][0]
-
-    if meta.get("role") == "arc" and "x" in point and "y" in point:
-        distance, satellite = min(
-            (
-                math.hypot(point["x"] - trace["x"][0], point["y"] - trace["y"][0]),
-                trace["meta"]["satellites"][0],
-            )
-            for trace in traces
-            if (trace.get("meta") or {}).get("role") == "marker"
-        )
-        return satellite if distance <= _MARKER_HOVER_RADIUS else None
-
-    return None
+    meta = traces[points[0]["curveNumber"]].get("meta") or {}
+    return meta["satellites"][0] if meta.get("role") == "marker" else None
 
 
 def _resolve_hover(
@@ -441,8 +422,7 @@ def create_orbit_figure(
                 ),
                 name=f"Sat {i}  {west[i]:.0f}°–{east[i]:.0f}°",
                 showlegend=True,
-                hoverinfo="text",
-                hovertext=f"Satellite {i}: allowed [{west[i]:.1f}°, {east[i]:.1f}°]",
+                hoverinfo="skip",  # the allowed range is shown in the marker's tooltip
             )
         )
 
@@ -483,7 +463,10 @@ def create_orbit_figure(
                     meta=_marker_restyle_meta(i, size=14, lit_size=21),
                     showlegend=False,
                     hoverinfo="text",
-                    hovertext=f"Satellite {i} initial: {midpoints[i]:.1f}°",
+                    hovertext=(
+                        f"Satellite {i} initial: {midpoints[i]:.1f}°"
+                        f"<br>Allowed range: {west[i]:.1f}° – {east[i]:.1f}°"
+                    ),
                 )
             )
 
@@ -509,7 +492,10 @@ def create_orbit_figure(
                     meta=_marker_restyle_meta(i, size=17, lit_size=25),
                     showlegend=False,
                     hoverinfo="text",
-                    hovertext=f"Satellite {i} → {positions[i]:.1f}°",
+                    hovertext=(
+                        f"Satellite {i} → {positions[i]:.1f}°"
+                        f"<br>Allowed range: {west[i]:.1f}° – {east[i]:.1f}°"
+                    ),
                 )
             )
 
@@ -531,5 +517,6 @@ def create_orbit_figure(
             itemsizing="constant",
         ),
         height=500,
+        hoverdistance=_HOVER_DISTANCE,
     )
     return fig

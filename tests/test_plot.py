@@ -135,16 +135,6 @@ def _hover_marker(traces, satellite):
     return _hover(traces, _index(traces, "marker", [satellite]))
 
 
-def _arc_point_under_marker(traces, satellite):
-    """Return the index of the arc point closest to the satellite's marker."""
-    arc = traces[_index(traces, "arc", [satellite])]
-    marker = traces[_index(traces, "marker", [satellite])]
-    return min(
-        range(len(arc["x"])),
-        key=lambda k: math.hypot(arc["x"][k] - marker["x"][0], arc["y"][k] - marker["y"][0]),
-    )
-
-
 def _apply(traces, updates):
     """Return the traces with the dotted-path updates applied, as the patched figure holds them."""
     applied = copy.deepcopy(traces)
@@ -235,6 +225,28 @@ def test_create_orbit_figure_restyle_meta(with_positions):
     assert traces[overlay]["hoverinfo"] == "skip"
 
 
+@pytest.mark.parametrize("with_positions", [False, True])
+def test_create_orbit_figure_tooltips(with_positions):
+    """Test that only markers show a tooltip, with the position above the allowed range."""
+
+    boundaries = get_instance(5, 0)["boundaries"]
+    west, east = boundaries["west_boundaries"], boundaries["east_boundaries"]
+    midpoints = compute_midpoints(boundaries)
+    traces = _traces(with_positions)
+
+    for i in range(5):
+        arc = traces[_index(traces, "arc", [i])]
+        assert arc["hoverinfo"] == "skip"
+        assert "hovertext" not in arc
+
+        marker = traces[_index(traces, "marker", [i])]
+        assert marker["hoverinfo"] == "text"
+        position, allowed_range = marker["hovertext"].split("<br>")
+        assert position.startswith(f"Satellite {i} ")
+        assert position.endswith(f" {midpoints[i]:.1f}°")
+        assert allowed_range == f"Allowed range: {west[i]:.1f}° – {east[i]:.1f}°"
+
+
 # ── Hover ──────────────────────────────────────────────────────────────────────
 
 
@@ -301,51 +313,6 @@ def test_orbit_restyle_updates_hover_restore(hover_data):
     updates, state = orbit_restyle_updates(highlighted, hover_data=hover_data, hover_state=state)
     assert state is None
     assert _apply(highlighted, updates) == traces
-
-
-@pytest.mark.parametrize("with_positions", [False, True])
-@pytest.mark.parametrize("satellite", range(5))
-def test_orbit_restyle_updates_hover_arc_under_marker(with_positions, satellite):
-    """Test that the arc point underneath a marker counts as hovering that marker.
-
-    Plotly reports either trace there, and can alternate between them as the figure is
-    restyled; if they were treated differently the highlight would flicker.
-    """
-
-    traces = _traces(with_positions)
-    on_arc = _hover(
-        traces, _index(traces, "arc", [satellite]), _arc_point_under_marker(traces, satellite)
-    )
-
-    updates, state = orbit_restyle_updates(traces, hover_data=_hover_marker(traces, satellite))
-    assert updates
-    assert orbit_restyle_updates(traces, hover_data=on_arc) == (updates, state)
-
-    # Once highlighted, Plotly switching to the arc point must not change anything.
-    assert orbit_restyle_updates(_apply(traces, updates), hover_data=on_arc, hover_state=state) == (
-        {},
-        state,
-    )
-
-
-def test_orbit_restyle_updates_hover_other_arc_under_marker():
-    """Test that another satellite's arc point underneath a marker also counts as the marker.
-
-    Arcs overlap, so with the cursor on a marker Plotly may report a different
-    satellite's arc; the highlight should still go to the marker under the cursor.
-    """
-
-    traces = _traces()
-    marker = traces[_index(traces, "marker", [3])]
-    on_other_arc = {
-        "points": [
-            {"curveNumber": _index(traces, "arc", [2]), "x": marker["x"][0], "y": marker["y"][0]}
-        ]
-    }
-
-    assert orbit_restyle_updates(traces, hover_data=on_other_arc) == orbit_restyle_updates(
-        traces, hover_data=_hover_marker(traces, 3)
-    )
 
 
 def _overlapping(traces, satellite):
